@@ -70,7 +70,7 @@ bool connected = false;
 unsigned long lastContact = 0;
 volatile bool txMode = false;
 
-// ================= ESP-NOW CALLBACKS =================
+// ================= ESP-NOW CALLBACKS =================                                    //   !!!!!!!!!!!!!
 
 void onSent(const wifi_tx_info_t *info, esp_now_send_status_t status) {
   if (status == ESP_NOW_SEND_SUCCESS) {
@@ -87,7 +87,7 @@ void onReceive(const esp_now_recv_info_t *info, const uint8_t *data, int len) {
 
   if (xSemaphoreTakeFromISR(audioMutex, NULL) == pdTRUE) {
     memcpy(audioQueue[writeIndex], data, len);
-    writeIndex = (writeIndex + 1) % BUFFER_COUNT;
+    writeIndex = (writeIndex + 1) % BUFFER_COUNT;                                         //  !!!!!!!!!!!!
     if (bufferedFrames < BUFFER_COUNT) bufferedFrames++;
     xSemaphoreGiveFromISR(audioMutex, NULL);
   }
@@ -129,7 +129,7 @@ void audioTask(void *param) {
           sum += abs(txFrame[i] * 8);
         }
         int32_t avg = sum / FRAME_SIZE;
-
+                                                                  // !!!!!!!!!!!!!!!!
         if (avg > 200) {
           holdFrames = 20;
           fadeGain = 1.0f;
@@ -187,7 +187,7 @@ void audioTask(void *param) {
       if (bufferedFrames > 1) {
         if (xSemaphoreTake(audioMutex, 0) == pdTRUE) {
           memcpy(rxFrame, audioQueue[readIndex], FRAME_SIZE * sizeof(int16_t));
-          readIndex = (readIndex + 1) % BUFFER_COUNT;
+          readIndex = (readIndex + 1) % BUFFER_COUNT;                                   // !!!!!!!!
           bufferedFrames--;
           xSemaphoreGive(audioMutex);
         }
@@ -226,7 +226,7 @@ void audioTask(void *param) {
 
 // ================= I2S MIC =================
 
-void setupMic() {
+void setupMic() {                                                            //!!!!!!!!
   i2s_config_t config = {
     .mode = (i2s_mode_t)(I2S_MODE_MASTER | I2S_MODE_RX),
     .sample_rate = SAMPLE_RATE,
@@ -286,7 +286,7 @@ void setupAmp() {
 // ================= SETUP =================
 
 void setup() {
-  Serial.begin(115200);
+  Serial.begin(115200);                                             //!!!!!!!!!!!!
 
   // setup display
   Wire.begin(41, 42);
@@ -299,7 +299,7 @@ void setup() {
   display.setRotation(3);
   display.setTextColor(SSD1306_WHITE);
 
-  // setup ESP NOW
+  // setup ESP NOW                                            //!!!!!
   WiFi.mode(WIFI_STA);
   WiFi.disconnect(true, true);
   delay(300);
@@ -329,7 +329,7 @@ void setup() {
 
   // pin audio to core 0. Smoother audio transmission on dedicated core.
   xTaskCreatePinnedToCore(
-    audioTask, "audio", 8192, NULL, 10, NULL, 0
+    audioTask, "audio", 8192, NULL, 10, NULL, 0                                    //!!!!!!!!!!!
   );
 
   // setup pins
@@ -362,7 +362,7 @@ void loop() {
   if (digitalRead(UP) == LOW) {
     menuIndex--;
     if (menuIndex < 0) menuIndex = menuSize - 1;
-    delay(200);
+    delay(200);                                                //!!!!!!!!!!!!!
   }
   if (digitalRead(DOWN) == LOW) {
     menuIndex++;
