@@ -12,7 +12,7 @@
 #define SCREEN_HEIGHT 64
 
 // VOLUME KNOB
-#define POT_PIN  4
+#define POT_PIN  4                      // !!!!
 
 // PUSH TO TALK 
 #define PTT_PIN  17
